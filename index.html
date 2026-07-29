@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20분 웹페이지 첫걸음 — HTML과 CSS</title>
+<style>
+  :root{
+    --bg:#fdf8f0;
+    --card:#ffffff;
+    --ink:#2f2a26;
+    --ink-soft:#6b625a;
+    --line:#efe6d9;
+    --coral:#ff6b6b;
+    --blue:#3b93f7;
+    --green:#37b24d;
+    --yellow:#ffd43b;
+    --purple:#9775fa;
+    --radius:20px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "D2Coding", monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 400px at 10% -5%, #fff3bf55, transparent),
+      radial-gradient(800px 400px at 95% 0%, #d0ebff66, transparent),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.75;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ===== 상단 ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(8px);
+    background:#fdf8f0e6;
+    border-bottom:2px solid var(--line);
+  }
+  .head-in{max-width:1060px;margin:0 auto;padding:12px 18px}
+  .head-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:20px;font-weight:800;letter-spacing:-.5px}
+  .logo span{color:var(--coral)}
+  .timer-pill{
+    margin-left:auto;font-size:14px;font-weight:700;color:var(--ink-soft);
+    background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;
+  }
+  .bar{height:10px;background:#efe6d9;border-radius:999px;margin-top:10px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--yellow),var(--coral));transition:width .35s ease}
+  .chips{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .chip{
+    flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;
+    padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;
+  }
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip.done{border-color:var(--green);color:var(--green)}
+  .chip.done.on{background:var(--green);color:#fff}
+
+  /* ===== 본문 ===== */
+  main{max-width:1060px;margin:0 auto;padding:22px 18px 140px}
+  section.step{display:none;animation:pop .3s ease}
+  section.step.on{display:block}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;
+    color:#fff;background:var(--purple);padding:4px 12px;border-radius:999px}
+  .kicker.b{background:var(--blue)} .kicker.g{background:var(--green)}
+  .kicker.c{background:var(--coral)} .kicker.y{background:#e8a900}
+  h1.title{font-size:30px;line-height:1.35;margin:12px 0 6px;letter-spacing:-.8px}
+  .lead{color:var(--ink-soft);margin:0 0 18px}
+
+  .card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+    padding:20px;margin:16px 0;box-shadow:0 6px 0 #f1e7d8}
+  .card h2{font-size:21px;margin:0 0 10px}
+  .card h3{font-size:18px;margin:18px 0 8px}
+  .card p{margin:8px 0}
+  .card ul,.card ol{margin:8px 0;padding-left:22px}
+  .card li{margin:4px 0}
+
+  .note{border-left:8px solid var(--yellow);background:#fffbe9;border-radius:14px;padding:14px 16px;margin:14px 0}
+  .note.blue{border-color:var(--blue);background:#eef6ff}
+  .note.green{border-color:var(--green);background:#ebfbee}
+  .note.coral{border-color:var(--coral);background:#fff0f0}
+  .note b{color:var(--ink)}
+
+  code.k{font-family:var(--mono);background:#f3ecff;color:#6741d9;padding:2px 6px;border-radius:6px;font-size:.95em;font-weight:700}
+  code.v{font-family:var(--mono);background:#e7f5ff;color:#1864ab;padding:2px 6px;border-radius:6px;font-size:.95em;font-weight:700}
+
+  /* 태그 해부도 */
+  .anatomy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--mono);
+    font-size:22px;font-weight:700;justify-content:center;padding:18px 6px}
+  .pt{padding:6px 10px;border-radius:10px}
+  .pt.open{background:#e7f5ff;color:#1864ab}
+  .pt.text{background:#fff3bf;color:#8a6100}
+  .pt.close{background:#ffe3e3;color:#c92a2a}
+  .anatomy-legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:14px;color:var(--ink-soft)}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+  /* 실습실 */
+  .lab{border:3px dashed #ffd8a8;border-radius:var(--radius);background:#fffdf8;padding:14px;margin:16px 0}
+  .lab-title{font-weight:800;font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;
+    font-family:var(--mono);font-size:13px;font-weight:700;color:#1864ab;cursor:pointer}
+  .tbtn:hover{background:#e7f5ff}
+  .tbtn.css{color:#6741d9}
+  .tbtn.css:hover{background:#f3ecff}
+  .panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panes.three{grid-template-columns:1fr 1fr 1fr}
+  .pane{display:flex;flex-direction:column;min-width:0}
+  .pane-title{font-size:13px;font-weight:800;color:var(--ink-soft);margin-bottom:6px}
+  textarea.code{
+    font-family:var(--mono);font-size:14px;line-height:1.6;
+    border:2px solid var(--line);border-radius:14px;padding:12px;background:#fff;color:#2f2a26;
+    min-height:190px;resize:vertical;width:100%;tab-size:2;
+  }
+  textarea.code:focus{outline:none;border-color:var(--blue)}
+  iframe.preview{width:100%;min-height:190px;border:2px solid var(--line);border-radius:14px;background:#fff}
+  .lab-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .msg{font-weight:700;font-size:15px}
+  .msg.ok{color:var(--green)}
+  .msg.try{color:#e8890c}
+
+  button.btn{
+    border:none;border-radius:14px;padding:10px 18px;font-size:15px;font-weight:800;cursor:pointer;
+    background:var(--ink);color:#fff;box-shadow:0 4px 0 #00000022;
+  }
+  button.btn:active{transform:translateY(2px);box-shadow:none}
+  button.btn.g{background:var(--green)}
+  button.btn.b{background:var(--blue)}
+  button.btn.c{background:var(--coral)}
+  button.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 #f1e7d8}
+
+  /* 태그 카드 */
+  .tagcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .tagcard{border:2px solid var(--line);border-radius:14px;background:#fff;padding:12px;cursor:pointer;text-align:left}
+  .tagcard:hover{border-color:var(--blue);background:#f8fbff}
+  .tagcard .t{font-family:var(--mono);font-weight:800;color:#1864ab;font-size:15px}
+  .tagcard .d{font-size:13px;color:var(--ink-soft);margin-top:2px}
+
+  /* CSS 조작 패널 */
+  .knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .knob{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+  .knob .kn{font-size:13px;font-weight:800;color:var(--ink-soft);margin-bottom:6px;font-family:var(--mono)}
+  .swatches{display:flex;gap:6px;flex-wrap:wrap}
+  .sw{width:30px;height:30px;border-radius:9px;border:2px solid #0001;cursor:pointer}
+  .sw.on{outline:3px solid var(--ink);outline-offset:2px}
+  input[type=range]{width:100%}
+  .segs{display:flex;gap:6px;flex-wrap:wrap}
+  .seg{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
+  .seg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* 퀴즈 */
+  .quiz{border:2px solid var(--line);border-radius:var(--radius);background:#fff;padding:16px;margin:14px 0}
+  .quiz .q{font-weight:800;margin:0 0 10px}
+  .opts{display:grid;gap:8px}
+  .opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;
+    font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .opt:hover{border-color:var(--blue);background:#f8fbff}
+  .opt.pick-ok{border-color:var(--green);background:#ebfbee;color:#2b8a3e}
+  .opt.pick-no{border-color:#ffa8a8;background:#fff5f5}
+  .quiz-msg{margin-top:10px;font-weight:700}
+
+  /* 코드 줄 읽기 */
+  .lines{font-family:var(--mono);font-size:14px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .ln{display:flex;gap:10px;padding:6px 12px;cursor:pointer;border-bottom:1px solid #f6f0e6;white-space:pre-wrap;word-break:break-all}
+  .ln:last-child{border-bottom:none}
+  .ln .no{color:#bdb3a6;flex:0 0 26px;text-align:right;font-weight:700}
+  .ln:hover{background:#f8fbff}
+  .ln.ok{background:#ebfbee}
+  .ln.no-{background:#fff5f5}
+
+  /* 체크리스트 */
+  .checks{display:grid;gap:8px}
+  .chk{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;cursor:pointer}
+  .chk .box{flex:0 0 24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#fff;background:#fff}
+  .chk.on{border-color:var(--green);background:#f4fcf5}
+  .chk.on .box{background:var(--green);border-color:var(--green)}
+  .chk .tx{font-weight:700}
+  .chk .tx small{display:block;font-weight:500;color:var(--ink-soft)}
+
+  /* 프롬프트 박스 */
+  .prompt{font-family:var(--mono);font-size:14px;background:#2f2a26;color:#ffe8a3;border-radius:14px;padding:14px;white-space:pre-wrap;line-height:1.7}
+
+  /* 하단 이동 */
+  .navbar{position:fixed;left:0;right:0;bottom:0;background:#fdf8f0f2;border-top:2px solid var(--line);
+    backdrop-filter:blur(8px);z-index:60}
+  .navbar-in{max-width:1060px;margin:0 auto;padding:12px 18px;display:flex;gap:10px;align-items:center}
+  .navbar .spacer{flex:1}
+  .stepinfo{font-size:14px;font-weight:700;color:var(--ink-soft)}
+
+  details.teacher{border:2px dashed var(--line);border-radius:14px;padding:10px 14px;background:#fff;margin-top:14px}
+  details.teacher summary{font-weight:800;cursor:pointer}
+
+  .big-emoji{font-size:44px;line-height:1}
+  .center{text-align:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  @media (max-width:760px){
+    body{font-size:16px}
+    h1.title{font-size:24px}
+    .panes,.panes.three,.grid2{grid-template-columns:1fr}
+    iframe.preview{min-height:170px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="head-row">
+      <div class="logo">20분 웹페이지 <span>첫걸음</span></div>
+      <div class="timer-pill" id="timer">⏱ 00:00</div>
+    </div>
+    <div class="bar"><i id="progressBar"></i></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ========================= 0. 시작 ========================= -->
+<section class="step on" data-title="시작" data-min="2">
+  <span class="kicker">🚀 시작 · 2분</span>
+  <h1 class="title">웹페이지는 무엇으로 만들어질까?</h1>
+  <p class="lead">우리가 보는 모든 웹페이지는 딱 두 가지 재료로 만들어져 있어요.</p>
+
+  <div class="card">
+    <div class="grid2">
+      <div class="note blue">
+        <div class="big-emoji">🦴</div>
+        <b>HTML</b> — 뼈대와 내용<br>
+        제목, 글, 사진, 목록처럼 <b>무엇이 들어갈지</b> 정해요.
+      </div>
+      <div class="note coral">
+        <div class="big-emoji">👕</div>
+        <b>CSS</b> — 꾸미기<br>
+        색깔, 크기, 위치처럼 <b>어떻게 보일지</b> 정해요.
+      </div>
+    </div>
+    <p class="center" style="margin-top:14px">
+      사람으로 치면 <b>HTML은 몸</b>, <b>CSS는 옷</b>이에요. 옷이 없어도 몸은 있지요? 웹페이지도 똑같아요.
+    </p>
+  </div>
+
+  <div class="lab" data-lab="intro" data-nocode="1">
+    <p class="lab-title">🔬 직접 확인해요 — 버튼을 눌러 <b>옷(CSS)</b>을 벗기고 입혀 보세요</p>
+    <div class="lab-foot" style="margin-top:0;margin-bottom:10px">
+      <button class="btn b" id="cssOn">👕 CSS 입히기</button>
+      <button class="btn ghost" id="cssOff">🦴 CSS 벗기기</button>
+      <span class="msg" id="introMsg">지금은 CSS를 입은 모습이에요.</span>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-title">👀 화면</div>
+        <iframe class="preview" data-role="preview" title="미리보기"></iframe>
+      </div>
+      <div class="pane">
+        <div class="pane-title">📄 지금 쓰인 코드</div>
+        <textarea class="code" data-role="show" readonly style="min-height:190px"></textarea>
+      </div>
+    </div>
+    <div class="note green" style="margin-bottom:0">
+      내용(글자)은 그대로인데 보이는 모습만 바뀌었지요? <b>내용은 HTML, 모습은 CSS</b> 담당이에요.
+    </div>
+  </div>
+
+  <div class="note">
+    <b>오늘 20분 계획</b> ① HTML 태그 → ② 태그 더 알기 → ③ CSS로 꾸미기 → ④ 나만의 페이지 만들기 →
+    ⑤ 코드를 읽고 고치기 → ⑥ AI와 함께 만들고 인터넷에 올리기
+  </div>
+</section>
+
+<!-- ========================= 1. HTML 태그 ========================= -->
+<section class="step" data-title="HTML 태그" data-min="4">
+  <span class="kicker b">🦴 1단계 · 4분</span>
+  <h1 class="title">HTML은 &lt;태그&gt;로 말해요</h1>
+  <p class="lead">HTML은 컴퓨터에게 "이건 제목이야", "이건 그냥 글이야"라고 알려주는 말이에요.</p>
+
+  <div class="card">
+    <h2>태그의 생김새</h2>
+    <div class="anatomy">
+      <span class="pt open">&lt;h1&gt;</span>
+      <span class="pt text">나의 첫 홈페이지</span>
+      <span class="pt close">&lt;/h1&gt;</span>
+    </div>
+    <div class="anatomy-legend">
+      <span><i class="dot" style="background:#a5d8ff"></i>여는 태그 — 여기서 시작!</span>
+      <span><i class="dot" style="background:#ffe066"></i>보여줄 내용</span>
+      <span><i class="dot" style="background:#ffc9c9"></i>닫는 태그 — 여기서 끝! <b>/</b> 가 붙어요</span>
+    </div>
+    <div class="note coral">
+      <b>가장 중요한 약속:</b> 여는 태그가 있으면 <b>닫는 태그</b>도 있어야 해요.
+      괄호를 열었으면 닫는 것처럼요. <code class="k">&lt;p&gt;</code> … <code class="k">&lt;/p&gt;</code>
+    </div>
+  </div>
+
+  <div class="lab" data-lab="s1">
+    <p class="lab-title">✏️ 실습 1 — 코드를 고치면 화면이 바로 바뀌어요</p>
+    <div class="toolbar" data-target="html">
+      <button class="tbtn" data-snip="&lt;h1&gt;큰 제목&lt;/h1&gt;">＋ &lt;h1&gt; 큰 제목</button>
+      <button class="tbtn" data-snip="&lt;h2&gt;작은 제목&lt;/h2&gt;">＋ &lt;h2&gt; 작은 제목</button>
+      <button class="tbtn" data-snip="&lt;p&gt;여기에 하고 싶은 말을 써요.&lt;/p&gt;">＋ &lt;p&gt; 글</button>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-title">✏️ HTML을 쓰는 곳</div>
+        <textarea class="code" data-role="html" spellcheck="false"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👀 바로 보이는 화면</div>
+        <iframe class="preview" data-role="preview" title="미리보기"></iframe>
+      </div>
+    </div>
+    <div class="lab-foot">
+      <button class="btn g" data-check="s1">✅ 잘 했는지 확인하기</button>
+      <button class="btn ghost" data-reset="s1">↺ 처음 코드로</button>
+      <span class="msg" data-msg="s1"></span>
+    </div>
+    <div class="note" style="margin-bottom:0">
+      <b>미션</b> ① <code class="k">&lt;h1&gt;</code> 안의 글자를 <b>내 이름</b>으로 바꿔요.
+      ② <code class="k">&lt;p&gt;</code> 를 하나 더 넣어 좋아하는 음식을 써요.
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz="q1" data-answer="1" data-hint="'/' 가 붙은 쪽이 끝을 알려줘요.">
+    <p class="q">Q. 글을 <b>끝내는</b> 태그는 어느 것일까요?</p>
+    <div class="opts">
+      <button class="opt">&lt;p&gt;</button>
+      <button class="opt">&lt;/p&gt;</button>
+      <button class="opt">(p)</button>
+    </div>
+    <div class="quiz-msg"></div>
+  </div>
+</section>
+
+<!-- ========================= 2. 태그 더 알기 ========================= -->
+<section class="step" data-title="태그 더 알기" data-min="3">
+  <span class="kicker b">🧱 2단계 · 3분</span>
+  <h1 class="title">자주 쓰는 태그 6개만 알아요</h1>
+  <p class="lead">아래 카드를 <b>누르면</b> 오른쪽 코드에 바로 들어가요. 눌러 보고 화면이 어떻게 바뀌는지 보세요.</p>
+
+  <div class="card">
+    <div class="tagcards" id="tagcards"></div>
+  </div>
+
+  <div class="lab" data-lab="s2">
+    <p class="lab-title">✏️ 실습 2 — 카드를 눌러 나를 소개하는 뼈대를 만들어요</p>
+    <div class="panes">
+      <div class="pane">
+        <div class="pane-title">✏️ HTML을 쓰는 곳</div>
+        <textarea class="code" data-role="html" spellcheck="false"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👀 바로 보이는 화면</div>
+        <iframe class="preview" data-role="preview" title="미리보기"></iframe>
+      </div>
+    </div>
+    <div class="lab-foot">
+      <button class="btn g" data-check="s2">✅ 잘 했는지 확인하기</button>
+      <button class="btn ghost" data-reset="s2">↺ 처음 코드로</button>
+      <span class="msg" data-msg="s2"></span>
+    </div>
+    <div class="note" style="margin-bottom:0">
+      <b>미션</b> 제목 <code class="k">&lt;h1&gt;</code> 하나와, 좋아하는 것 3가지를 담은 목록
+      <code class="k">&lt;ul&gt;</code><code class="k">&lt;li&gt;</code> 을 만들어요.
+    </div>
+  </div>
+
+  <div class="note blue">
+    <b>알아두면 좋아요</b> 사진 태그 <code class="k">&lt;img&gt;</code> 처럼 내용이 없는 태그는 닫는 태그가 없어요.
+    대신 <code class="v">src</code>(사진 주소)와 <code class="v">alt</code>(사진 설명)를 함께 적어요.
+  </div>
+</section>
+
+<!-- ========================= 3. CSS ========================= -->
+<section class="step" data-title="CSS로 꾸미기" data-min="5">
+  <span class="kicker c">👕 3단계 · 5분</span>
+  <h1 class="title">CSS로 옷을 입혀요</h1>
+  <p class="lead">CSS는 "<b>누구를</b> — <b>무엇을</b> — <b>어떻게</b>" 세 가지를 말해주면 끝이에요.</p>
+
+  <div class="card">
+    <div class="anatomy">
+      <span class="pt open">h1</span>
+      <span style="color:#bdb3a6">{</span>
+      <span class="pt text">color</span>
+      <span style="color:#bdb3a6">:</span>
+      <span class="pt close">red</span>
+      <span style="color:#bdb3a6">;</span>
+      <span style="color:#bdb3a6">}</span>
+    </div>
+    <div class="anatomy-legend">
+      <span><i class="dot" style="background:#a5d8ff"></i>누구를 — h1 제목을</span>
+      <span><i class="dot" style="background:#ffe066"></i>무엇을 — 글자색을</span>
+      <span><i class="dot" style="background:#ffc9c9"></i>어떻게 — 빨간색으로</span>
+    </div>
+    <p class="center">읽으면 이런 뜻이에요 — <b>“h1 제목의 글자색을 빨간색으로 해줘.”</b></p>
+    <div class="note">
+      <b>기억할 기호</b> 중괄호 <code class="k">{ }</code> 로 감싸고, 속성과 값 사이에 <code class="k">:</code>,
+      한 줄이 끝나면 <code class="k">;</code> 를 붙여요.
+    </div>
+  </div>
+
+  <div class="lab" data-lab="s3">
+    <p class="lab-title">🎨 실습 3 — 버튼을 누르면 CSS 코드가 <b>저절로 써지고</b> 화면도 바뀌어요</p>
+    <div class="knobs" id="knobs"></div>
+    <div class="panes three" style="margin-top:12px">
+      <div class="pane">
+        <div class="pane-title">🦴 HTML (내용)</div>
+        <textarea class="code" data-role="html" spellcheck="false" style="min-height:170px"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👕 CSS (꾸미기)</div>
+        <textarea class="code" data-role="css" spellcheck="false" style="min-height:170px"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👀 바로 보이는 화면</div>
+        <iframe class="preview" data-role="preview" title="미리보기" style="min-height:170px"></iframe>
+      </div>
+    </div>
+    <div class="lab-foot">
+      <button class="btn g" data-check="s3">✅ 잘 했는지 확인하기</button>
+      <button class="btn ghost" data-reset="s3">↺ 처음 코드로</button>
+      <span class="msg" data-msg="s3"></span>
+    </div>
+    <div class="note" style="margin-bottom:0">
+      <b>미션</b> 버튼으로 바꿔 본 다음, CSS 칸에 직접 타이핑해서 숫자나 색 이름을 바꿔 보세요.
+      (색 이름은 <code class="v">red</code> <code class="v">blue</code> <code class="v">orange</code>
+      <code class="v">pink</code> <code class="v">skyblue</code> 처럼 영어로 써요.)
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz="q2" data-answer="2" data-hint="배경은 background, 글자는 color 예요.">
+    <p class="q">Q. 아래 CSS는 무슨 뜻일까요?<br>
+      <span style="font-family:var(--mono);background:#f8f2e8;padding:6px 10px;border-radius:8px;display:inline-block;margin-top:6px">p { background-color: yellow; }</span></p>
+    <div class="opts">
+      <button class="opt">글자를 노란색으로 바꿔요</button>
+      <button class="opt">글자를 크게 만들어요</button>
+      <button class="opt">글의 배경을 노란색으로 칠해요</button>
+    </div>
+    <div class="quiz-msg"></div>
+  </div>
+</section>
+
+<!-- ========================= 4. 미니 프로젝트 ========================= -->
+<section class="step" data-title="나만의 페이지" data-min="4">
+  <span class="kicker g">🏠 4단계 · 4분</span>
+  <h1 class="title">나를 소개하는 페이지 만들기</h1>
+  <p class="lead">HTML과 CSS를 합치면 진짜 웹페이지예요. 아래를 내 이야기로 바꿔 보세요.</p>
+
+  <div class="lab" data-lab="s4">
+    <p class="lab-title">🛠 나만의 작업실 — 마음껏 고쳐도 괜찮아요 (자동으로 저장돼요)</p>
+    <div class="toolbar" data-target="html">
+      <button class="tbtn" data-snip="&lt;h2&gt;내가 잘하는 것&lt;/h2&gt;">＋ 작은 제목</button>
+      <button class="tbtn" data-snip="&lt;p&gt;여기에 문장을 써요.&lt;/p&gt;">＋ 글</button>
+      <button class="tbtn" data-snip="&lt;ul&gt;&#10;  &lt;li&gt;첫 번째&lt;/li&gt;&#10;  &lt;li&gt;두 번째&lt;/li&gt;&#10;&lt;/ul&gt;">＋ 목록</button>
+      <button class="tbtn" data-snip="&lt;button&gt;눌러보세요&lt;/button&gt;">＋ 버튼</button>
+    </div>
+    <div class="toolbar" data-target="css">
+      <button class="tbtn css" data-snip="h1 { color: crimson; }">＋ 제목 색</button>
+      <button class="tbtn css" data-snip="body { background-color: #fff3bf; }">＋ 배경색</button>
+      <button class="tbtn css" data-snip="p { font-size: 20px; }">＋ 글자 크기</button>
+      <button class="tbtn css" data-snip="h1 { text-align: center; }">＋ 가운데 정렬</button>
+    </div>
+    <div class="panes three">
+      <div class="pane">
+        <div class="pane-title">🦴 HTML</div>
+        <textarea class="code" data-role="html" spellcheck="false" style="min-height:250px"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👕 CSS</div>
+        <textarea class="code" data-role="css" spellcheck="false" style="min-height:250px"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-title">👀 내 웹페이지</div>
+        <iframe class="preview" data-role="preview" title="미리보기" style="min-height:250px"></iframe>
+      </div>
+    </div>
+    <div class="lab-foot">
+      <button class="btn g" data-check="s4">✅ 완성했는지 확인하기</button>
+      <button class="btn b" id="dl">⬇ index.html로 저장하기</button>
+      <button class="btn ghost" data-reset="s4">↺ 처음 코드로</button>
+      <span class="msg" data-msg="s4"></span>
+    </div>
+    <div class="note green" style="margin-bottom:0">
+      저장 버튼을 누르면 <b>index.html</b> 파일이 내 컴퓨터에 생겨요. 이 파일을 그대로 인터넷에 올릴 수 있어요.
+    </div>
+  </div>
+</section>
+
+<!-- ========================= 5. 코드 이해하기 ========================= -->
+<section class="step" data-title="코드 읽는 힘" data-min="4">
+  <span class="kicker y">🔍 5단계 · 4분</span>
+  <h1 class="title">가장 중요한 이야기 — 코드를 <b>읽을 수 있는</b> 사람</h1>
+  <p class="lead">AI는 코드를 아주 빠르게 써 줘요. 하지만 어디를 바꿀지 정하는 건 언제나 사람이에요.</p>
+
+  <div class="card">
+    <h2>코드를 읽을 수 있으면 이런 일을 할 수 있어요</h2>
+    <ul>
+      <li><b>내 마음대로 고칠 수 있어요.</b> "여기 색만 바꾸고 싶어" → 어디를 만질지 바로 찾아요.</li>
+      <li><b>이상한 부분을 찾아낼 수 있어요.</b> AI도 실수해요. 읽을 수 있으면 알아챌 수 있어요.</li>
+      <li><b>더 정확하게 부탁할 수 있어요.</b> "제목을 크게" 대신 "h1 글자 크기를 40px로" 라고 말할 수 있어요.</li>
+      <li><b>만드는 사람이 돼요.</b> 코드를 읽는 순간, 구경하는 사람에서 만드는 사람으로 바뀌어요.</li>
+    </ul>
+    <div class="note">
+      오늘 배운 <code class="k">h1</code> <code class="k">p</code> <code class="k">ul</code>
+      <code class="v">color</code> <code class="v">font-size</code> 만 알아도
+      AI가 만든 코드의 <b>많은 부분</b>을 읽을 수 있어요. 이미 시작한 거예요!
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔧 고치기 연습 1 — 어딘가 한 군데가 빠졌어요</h3>
+    <p>화면에 글씨가 이상하게 나와요. 닫는 태그를 떠올려 보세요.</p>
+    <div class="lab" data-lab="fix1" style="border-color:#ffc9c9;background:#fffafa">
+      <div class="panes">
+        <div class="pane">
+          <div class="pane-title">🩹 고쳐야 할 HTML</div>
+          <textarea class="code" data-role="html" spellcheck="false" style="min-height:150px"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-title">👀 지금 화면</div>
+          <iframe class="preview" data-role="preview" title="미리보기" style="min-height:150px"></iframe>
+        </div>
+      </div>
+      <div class="lab-foot">
+        <button class="btn g" data-check="fix1">✅ 고쳤는지 확인하기</button>
+        <button class="btn ghost" data-hintbtn="fix1">💡 힌트</button>
+        <button class="btn ghost" data-reset="fix1">↺ 처음으로</button>
+        <span class="msg" data-msg="fix1"></span>
+      </div>
+    </div>
+
+    <h3>🔧 고치기 연습 2 — CSS 기호가 하나 없어요</h3>
+    <p>글자색이 안 바뀌어요. 속성과 값 사이에 무엇이 필요했을까요?</p>
+    <div class="lab" data-lab="fix2" style="border-color:#ffc9c9;background:#fffafa">
+      <div class="panes three">
+        <div class="pane">
+          <div class="pane-title">🦴 HTML (그대로 두세요)</div>
+          <textarea class="code" data-role="html" spellcheck="false" readonly style="min-height:130px"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-title">🩹 고쳐야 할 CSS</div>
+          <textarea class="code" data-role="css" spellcheck="false" style="min-height:130px"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-title">👀 지금 화면</div>
+          <iframe class="preview" data-role="preview" title="미리보기" style="min-height:130px"></iframe>
+        </div>
+      </div>
+      <div class="lab-foot">
+        <button class="btn g" data-check="fix2">✅ 고쳤는지 확인하기</button>
+        <button class="btn ghost" data-hintbtn="fix2">💡 힌트</button>
+        <button class="btn ghost" data-reset="fix2">↺ 처음으로</button>
+        <span class="msg" data-msg="fix2"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🤖 AI가 만들어 준 코드 읽기</h3>
+    <p>AI에게 웹페이지를 부탁했더니 이런 코드를 줬어요. 이제 <b>배경색을 노란색으로</b> 바꾸고 싶어요.
+      <b>몇 번째 줄</b>을 고쳐야 할까요? 줄을 눌러 보세요.</p>
+    <div class="lines" id="readLines"></div>
+    <div class="quiz-msg" id="readMsg"></div>
+  </div>
+
+  <div class="note coral">
+    <b>기억해요</b> AI는 아주 좋은 도우미예요. 하지만 <b>무엇을 만들고 싶은지 정하는 사람</b>과
+    <b>코드를 읽고 확인하는 사람</b>은 나예요. 그래서 오늘 배운 것이 앞으로 계속 도움이 돼요.
+  </div>
+</section>
+
+<!-- ========================= 6. 마무리 ========================= -->
+<section class="step" data-title="AI와 만들고 올리기" data-min="2">
+  <span class="kicker">🎈 6단계 · 마무리</span>
+  <h1 class="title">이제 AI와 함께 만들고, 인터넷에 올려요</h1>
+  <p class="lead">여기까지 왔다면 준비 끝! 다음은 선생님과 함께 해요.</p>
+
+  <div class="card">
+    <h2>① AI에게 부탁하는 말 (그대로 따라 써도 좋아요)</h2>
+    <div class="prompt" id="promptBox">나를 소개하는 웹페이지를 만들어 줘.
+- 제목은 "○○의 첫 홈페이지"
+- 내가 좋아하는 것 3가지를 목록으로 넣어 줘
+- 배경색은 연한 하늘색, 제목은 진한 파란색
+- HTML과 CSS를 한 파일에 넣어서, 파일 하나로 만들어 줘
+- 초등학생도 읽을 수 있게 코드를 짧게 써 줘</div>
+    <div class="lab-foot">
+      <button class="btn ghost" id="copyPrompt">📋 이 부탁 글 복사하기</button>
+      <span class="msg" id="copyMsg"></span>
+    </div>
+    <div class="note blue">
+      <b>부탁을 잘하는 비법</b> ① 무엇을 만들지 ② 어떤 내용이 들어갈지 ③ 어떤 색과 모양일지 —
+      이 세 가지를 말해주면 AI가 훨씬 잘 만들어 줘요.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② AI 코드를 받으면 꼭 확인해요</h2>
+    <div class="checks" id="checkList1"></div>
+  </div>
+
+  <div class="card">
+    <h2>③ 인터넷에 올리는 순서 (GitHub Pages)</h2>
+    <div class="checks" id="checkList2"></div>
+    <div class="note green">
+      다 되면 이런 주소가 생겨요 → <b>https://내아이디.github.io/저장소이름/</b><br>
+      친구와 가족에게 보내 줄 수 있는 <b>진짜 인터넷 주소</b>예요.
+    </div>
+  </div>
+
+  <div class="card center">
+    <div class="big-emoji">🎉</div>
+    <h2>축하해요, 이제 웹페이지를 읽을 수 있어요</h2>
+    <p>오늘 배운 것 — 태그로 뼈대 만들기, CSS로 꾸미기, 그리고 <b>코드를 읽고 고치는 힘</b>.<br>
+      이 힘은 AI를 쓸 때 더 커져요.</p>
+    <button class="btn c" id="restart">↺ 처음부터 다시 보기</button>
+  </div>
+
+  <details class="teacher">
+    <summary>👩‍🏫 선생님용 20분 운영 안내 (학생은 안 봐도 괜찮아요)</summary>
+    <ul>
+      <li><b>0~2분</b> 시작: CSS 켜기/끄기 시범. "내용과 모습은 다른 담당"만 짚어주세요.</li>
+      <li><b>2~6분</b> 1단계: 여는/닫는 태그. 학생이 자기 이름을 넣는 순간 몰입도가 올라갑니다.</li>
+      <li><b>6~9분</b> 2단계: 태그 카드는 클릭 삽입이라 타이핑이 느린 학생도 따라갑니다.</li>
+      <li><b>9~14분</b> 3단계: 버튼으로 CSS가 자동 작성되는 것을 먼저 보게 하고, 그다음 직접 타이핑하게 하세요.</li>
+      <li><b>14~18분</b> 4·5단계: 고치기 연습이 오늘의 핵심입니다. "왜 이렇게 됐을까?"를 먼저 묻고 답을 주세요.</li>
+      <li><b>18~20분</b> 6단계: 프롬프트 복사 → 무료 LLM으로 이동 → GitHub Pages 업로드.</li>
+      <li>모든 실습은 브라우저에 자동 저장되어, 새로 고침해도 학생 작업이 남습니다.</li>
+    </ul>
+  </details>
+</section>
+
+</main>
+
+<div class="navbar">
+  <div class="navbar-in">
+    <button class="btn ghost" id="prev">← 이전</button>
+    <span class="stepinfo" id="stepinfo"></span>
+    <span class="spacer"></span>
+    <button class="btn" id="next">다음 →</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   저장소
+========================================================= */
+const KEY = 'htmlcss-first-steps-v1';
+const store = load();
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){}
+}
+store.labs  = store.labs  || {};
+store.quiz  = store.quiz  || {};
+store.done  = store.done  || {};
+store.check = store.check || {};
+
+/* =========================================================
+   초기 코드
+========================================================= */
+const LAB_INIT = {
+  intro: {
+    html: '<h1>강아지 초코를 소개해요</h1>\n<p>우리 집 강아지 이름은 초코예요.</p>\n<ul>\n  <li>세 살이에요</li>\n  <li>산책을 아주 좋아해요</li>\n</ul>',
+    css:  'body { background-color: #fff3bf; font-family: sans-serif; padding: 18px; }\nh1 { color: #e64980; }\nli { color: #1864ab; font-size: 18px; }'
+  },
+  s1: { html: '<h1>나의 첫 홈페이지</h1>\n<p>안녕하세요! 반가워요.</p>' },
+  s2: { html: '<h1>나를 소개해요</h1>\n' },
+  s3: {
+    html: '<h1>내가 좋아하는 것</h1>\n<p>딸기와 그림 그리기를 좋아해요.</p>',
+    css:  'h1 {\n  color: crimson;\n}'
+  },
+  s4: {
+    html: '<h1>○○의 첫 홈페이지</h1>\n<p>안녕하세요! 저는 ○○예요.</p>\n\n<h2>좋아하는 것</h2>\n<ul>\n  <li>딸기</li>\n  <li>축구</li>\n  <li>강아지</li>\n</ul>\n\n<p>여기까지 읽어 주셔서 고마워요!</p>',
+    css:  'body {\n  background-color: #e7f5ff;\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1 {\n  color: #1864ab;\n  text-align: center;\n}\nli {\n  font-size: 18px;\n}'
+  },
+  fix1: { html: '<h1>내 이름은 하늘이야\n<p>축구를 좋아해요.</p>' },
+  fix2: {
+    html: '<h1>오늘의 기분</h1>\n<p>기분이 아주 좋아요!</p>',
+    css:  'h1 {\n  color blue;\n}'
+  }
+};
+
+const HINTS = {
+  fix1: '첫 줄을 보세요. 여는 태그 &lt;h1&gt;은 있는데, 끝을 알려주는 태그가 없어요.',
+  fix2: 'color 와 blue 사이에 무엇이 필요했지요? 그리고 줄 끝에는 세미콜론!'
+};
+
+/* 0단계에서 CSS를 켰는지 여부 — draw()에서 쓰므로 먼저 선언해요 */
+var introCssOn = true;
+
+/* =========================================================
+   미리보기 렌더링
+========================================================= */
+const FRAME_BASE = 'html,body{margin:0}body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:14px;line-height:1.7;color:#2f2a26;font-size:16px}img{max-width:100%}h1{font-size:26px}h2{font-size:21px}';
+
+function renderFrame(iframe, html, css){
+  const doc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
+    + '<style>' + FRAME_BASE + '</style><style>' + (css || '') + '</style></head><body>'
+    + (html || '') + '</body></html>';
+  iframe.srcdoc = doc;
+}
+
+/* =========================================================
+   실습실(lab) 연결
+========================================================= */
+const labs = {};
+document.querySelectorAll('.lab[data-lab]').forEach(function(el){
+  const id = el.dataset.lab;
+  const lab = {
+    el: el,
+    html: el.querySelector('[data-role="html"]'),
+    css:  el.querySelector('[data-role="css"]'),
+    show: el.querySelector('[data-role="show"]'),
+    frame: el.querySelector('[data-role="preview"]')
+  };
+  labs[id] = lab;
+
+  const saved = store.labs[id] || {};
+  const init  = LAB_INIT[id] || {};
+  if (lab.html) lab.html.value = (saved.html !== undefined ? saved.html : (init.html || ''));
+  if (lab.css)  lab.css.value  = (saved.css  !== undefined ? saved.css  : (init.css  || ''));
+
+  [lab.html, lab.css].forEach(function(ta){
+    if (!ta) return;
+    ta.addEventListener('input', function(){
+      store.labs[id] = { html: lab.html ? lab.html.value : '', css: lab.css ? lab.css.value : '' };
+      save();
+      draw(id);
+    });
+  });
+  draw(id);
+});
+
+function draw(id){
+  const lab = labs[id];
+  if (!lab || !lab.frame) return;
+  const html = lab.html ? lab.html.value : (LAB_INIT[id] ? LAB_INIT[id].html : '');
+  let css = lab.css ? lab.css.value : (LAB_INIT[id] ? (LAB_INIT[id].css || '') : '');
+  if (id === 'intro') css = introCssOn ? LAB_INIT.intro.css : '';
+  if (id === 'fix2' && !lab.css) css = LAB_INIT.fix2.css;
+  renderFrame(lab.frame, html, css);
+}
+
+/* 리셋 */
+document.querySelectorAll('[data-reset]').forEach(function(b){
+  b.addEventListener('click', function(){
+    const id = b.dataset.reset, lab = labs[id], init = LAB_INIT[id] || {};
+    if (lab.html) lab.html.value = init.html || '';
+    if (lab.css)  lab.css.value  = init.css  || '';
+    store.labs[id] = { html: init.html || '', css: init.css || '' };
+    save(); draw(id);
+    setMsg(id, '처음 코드로 되돌렸어요. 다시 해봐요!', 'try');
+  });
+});
+
+/* 힌트 */
+document.querySelectorAll('[data-hintbtn]').forEach(function(b){
+  b.addEventListener('click', function(){
+    const id = b.dataset.hintbtn;
+    setMsg(id, '💡 ' + HINTS[id], 'try');
+  });
+});
+
+function setMsg(id, text, kind){
+  const el = document.querySelector('[data-msg="' + id + '"]');
+  if (!el) return;
+  el.className = 'msg ' + (kind || '');
+  el.innerHTML = text;
+}
+
+/* =========================================================
+   태그 삽입 도구
+========================================================= */
+function insert(ta, text){
+  const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+  const before = v.slice(0, s);
+  const pad = (before.length && !/\n$/.test(before)) ? '\n' : '';
+  ta.value = before + pad + text + '\n' + v.slice(e);
+  const pos = (before + pad + text).length;
+  ta.focus();
+  ta.setSelectionRange(pos, pos);
+  ta.dispatchEvent(new Event('input'));
+}
+document.querySelectorAll('.toolbar[data-target]').forEach(function(bar){
+  const lab = bar.closest('.lab');
+  const role = bar.dataset.target;
+  bar.querySelectorAll('.tbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      const ta = lab.querySelector('[data-role="' + role + '"]');
+      insert(ta, b.dataset.snip);
+    });
+  });
+});
+
+/* =========================================================
+   0단계 — CSS 켜기/끄기
+========================================================= */
+const introShow = labs.intro.show;
+function paintIntro(){
+  introShow.value = introCssOn
+    ? '[HTML]\n' + LAB_INIT.intro.html + '\n\n[CSS]\n' + LAB_INIT.intro.css
+    : '[HTML]\n' + LAB_INIT.intro.html + '\n\n[CSS]\n(없음 — 옷을 벗은 상태예요)';
+  document.getElementById('introMsg').textContent = introCssOn
+    ? '지금은 CSS를 입은 모습이에요. 알록달록하지요?'
+    : 'CSS를 벗었어요. 글자는 그대로 다 있어요!';
+  draw('intro');
+}
+document.getElementById('cssOn').addEventListener('click', function(){ introCssOn = true; paintIntro(); });
+document.getElementById('cssOff').addEventListener('click', function(){ introCssOn = false; paintIntro(); });
+paintIntro();
+
+/* =========================================================
+   2단계 — 태그 카드
+========================================================= */
+const TAGS = [
+  { t: '<h1>...</h1>', d: '가장 큰 제목', snip: '<h1>나를 소개해요</h1>' },
+  { t: '<h2>...</h2>', d: '조금 작은 제목', snip: '<h2>좋아하는 것</h2>' },
+  { t: '<p>...</p>',   d: '보통 글 한 덩이', snip: '<p>저는 그림 그리기를 좋아해요.</p>' },
+  { t: '<ul><li>',     d: '점이 붙은 목록', snip: '<ul>\n  <li>딸기</li>\n  <li>축구</li>\n  <li>강아지</li>\n</ul>' },
+  { t: '<a>...</a>',   d: '누르면 이동하는 글', snip: '<a href="https://www.naver.com">네이버로 가기</a>' },
+  { t: '<button>',     d: '누를 수 있는 버튼', snip: '<button>눌러보세요</button>' }
+];
+const tagWrap = document.getElementById('tagcards');
+TAGS.forEach(function(tag){
+  const b = document.createElement('button');
+  b.className = 'tagcard';
+  const t = document.createElement('div'); t.className = 't'; t.textContent = tag.t;
+  const d = document.createElement('div'); d.className = 'd'; d.textContent = tag.d;
+  b.appendChild(t); b.appendChild(d);
+  b.addEventListener('click', function(){ insert(labs.s2.html, tag.snip); });
+  tagWrap.appendChild(b);
+});
+
+/* =========================================================
+   3단계 — CSS 조작 패널
+========================================================= */
+const s3state = {
+  target: 'h1',
+  color: 'crimson',
+  size: 32,
+  align: 'left',
+  bg: 'none'
+};
+const COLORS = [
+  ['crimson', '#dc143c'], ['orange', '#f76707'], ['gold', '#f1c40f'],
+  ['seagreen', '#2f9e44'], ['royalblue', '#3b5bdb'], ['purple', '#7048e8'], ['black', '#2f2a26']
+];
+const BGS = [
+  ['none', '#ffffff'], ['#fff3bf', '#fff3bf'], ['#d0ebff', '#d0ebff'],
+  ['#d3f9d8', '#d3f9d8'], ['#ffe3e3', '#ffe3e3'], ['#f3d9fa', '#f3d9fa']
+];
+
+const knobs = document.getElementById('knobs');
+knobs.innerHTML =
+  '<div class="knob"><div class="kn">누구를 꾸밀까요?</div><div class="segs" id="k-target"></div></div>' +
+  '<div class="knob"><div class="kn">color (글자색)</div><div class="swatches" id="k-color"></div></div>' +
+  '<div class="knob"><div class="kn">font-size (글자 크기) <b id="k-size-v">32px</b></div>' +
+    '<input type="range" id="k-size" min="14" max="52" value="32"></div>' +
+  '<div class="knob"><div class="kn">text-align (글 위치)</div><div class="segs" id="k-align"></div></div>' +
+  '<div class="knob"><div class="kn">background-color (배경색)</div><div class="swatches" id="k-bg"></div></div>';
+
+function segs(host, items, get, set){
+  host.innerHTML = '';
+  items.forEach(function(it){
+    const b = document.createElement('button');
+    b.className = 'seg' + (get() === it[0] ? ' on' : '');
+    b.textContent = it[1];
+    b.addEventListener('click', function(){ set(it[0]); refreshKnobs(); writeS3(); });
+    host.appendChild(b);
+  });
+}
+function swatches(host, list, get, set){
+  host.innerHTML = '';
+  list.forEach(function(c){
+    const b = document.createElement('button');
+    b.className = 'sw' + (get() === c[0] ? ' on' : '');
+    b.style.background = c[1];
+    b.title = c[0];
+    if (c[0] === 'none') { b.textContent = '✕'; b.style.color = '#adb5bd'; b.style.fontWeight = '900'; }
+    b.addEventListener('click', function(){ set(c[0]); refreshKnobs(); writeS3(); });
+    host.appendChild(b);
+  });
+}
+function refreshKnobs(){
+  segs(document.getElementById('k-target'),
+    [['h1', 'h1 제목'], ['p', 'p 글']],
+    function(){ return s3state.target; },
+    function(v){ s3state.target = v; });
+  swatches(document.getElementById('k-color'), COLORS,
+    function(){ return s3state.color; },
+    function(v){ s3state.color = v; });
+  segs(document.getElementById('k-align'),
+    [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']],
+    function(){ return s3state.align; },
+    function(v){ s3state.align = v; });
+  swatches(document.getElementById('k-bg'), BGS,
+    function(){ return s3state.bg; },
+    function(v){ s3state.bg = v; });
+  document.getElementById('k-size-v').textContent = s3state.size + 'px';
+  document.getElementById('k-size').value = s3state.size;
+}
+document.getElementById('k-size').addEventListener('input', function(e){
+  s3state.size = +e.target.value;
+  document.getElementById('k-size-v').textContent = s3state.size + 'px';
+  writeS3();
+});
+function writeS3(){
+  let css = s3state.target + ' {\n';
+  css += '  color: ' + s3state.color + ';\n';
+  css += '  font-size: ' + s3state.size + 'px;\n';
+  css += '  text-align: ' + s3state.align + ';\n';
+  if (s3state.bg !== 'none') css += '  background-color: ' + s3state.bg + ';\n';
+  css += '}';
+  labs.s3.css.value = css;
+  labs.s3.css.dispatchEvent(new Event('input'));
+}
+refreshKnobs();
+
+/* =========================================================
+   확인하기 (긍정 피드백)
+========================================================= */
+const CHECKS = {
+  s1: function(h){
+    const hasH1 = /<h1>[\s\S]*?<\/h1>/.test(h);
+    const changed = !/나의 첫 홈페이지/.test(h);
+    const pCount = (h.match(/<p>/g) || []).length;
+    if (hasH1 && changed && pCount >= 2)
+      return [true, '완벽해요! 제목도 바꾸고 글도 두 개 넣었어요. 벌써 HTML을 쓸 수 있네요 👏'];
+    if (hasH1 && pCount >= 2)
+      return [true, '태그를 잘 썼어요! 이제 &lt;h1&gt; 안의 글자를 내 이름으로 바꿔 보면 더 멋져요.'];
+    if (hasH1)
+      return [false, '제목이 잘 있어요! 여기에 &lt;p&gt;글&lt;/p&gt; 을 하나 더 넣어 볼까요?'];
+    return [false, '지금도 괜찮아요. &lt;h1&gt; 과 &lt;/h1&gt; 을 짝으로 맞춰 써 보세요.'];
+  },
+  s2: function(h){
+    const hasH1 = /<h1>[\s\S]*?<\/h1>/.test(h);
+    const liCount = (h.match(/<li>/g) || []).length;
+    if (hasH1 && liCount >= 3)
+      return [true, '아주 좋아요! 제목과 목록 3개를 만들었어요. 웹페이지 뼈대를 세운 거예요 🦴'];
+    if (liCount >= 1)
+      return [true, '목록이 생겼어요! 항목을 3개까지 늘려 보면 더 좋아요.'];
+    if (hasH1)
+      return [false, '제목이 준비됐어요! 이제 목록 카드(&lt;ul&gt;&lt;li&gt;)를 눌러 볼까요?'];
+    return [false, '카드를 눌러서 태그를 넣어 보세요. 무엇을 눌러도 괜찮아요.'];
+  },
+  s3: function(h, c){
+    const hasBrace = /\{[\s\S]*\}/.test(c);
+    const hasColon = /:/.test(c);
+    const hasSemi  = /;/.test(c);
+    if (hasBrace && hasColon && hasSemi)
+      return [true, 'CSS 문법을 정확히 지켰어요! { } 와 : 와 ; 를 모두 잘 썼네요 🎨'];
+    if (hasBrace && hasColon)
+      return [false, '거의 다 왔어요! 줄 끝에 세미콜론 ; 을 붙이면 완성이에요.'];
+    return [false, '괜찮아요, 버튼을 눌러 보면 정확한 모양이 저절로 써져요. 그걸 보고 따라 써 봐요.'];
+  },
+  s4: function(h, c){
+    const hasH1 = /<h1>[\s\S]*?<\/h1>/.test(h);
+    const hasList = /<li>/.test(h);
+    const hasCss = /\{[\s\S]*:[\s\S]*\}/.test(c);
+    const mine = !/○○/.test(h);
+    let good = 0;
+    if (hasH1) good++; if (hasList) good++; if (hasCss) good++; if (mine) good++;
+    if (good === 4)
+      return [true, '완성! 제목·목록·꾸미기·나만의 내용 모두 들어 있어요. 이제 저장해서 인터넷에 올릴 수 있어요 🎉'];
+    if (good >= 2)
+      return [true, '좋아요, ' + good + '가지가 잘 들어 있어요! 남은 것도 하나씩 채워 볼까요? (제목 / 목록 / CSS / 내 이름)'];
+    return [false, '지금부터 하나만 해봐요 — &lt;h1&gt; 안의 ○○를 내 이름으로 바꿔 보세요.'];
+  },
+  fix1: function(h){
+    const closed = /<\/h1>/.test(h);
+    const one = (h.match(/<h1>/g) || []).length === 1;
+    if (closed && one)
+      return [true, '찾아냈어요! 닫는 태그 &lt;/h1&gt; 를 넣으니 화면이 제대로 나왔지요? 이게 코드를 읽는 힘이에요 🔍'];
+    if (closed)
+      return [true, '닫는 태그를 넣었어요! 여는 &lt;h1&gt; 이 두 번 있는지도 한 번 볼까요?'];
+    return [false, '천천히 봐요. 첫 줄이 시작만 하고 끝나지 않았어요. 끝을 알려주는 태그를 넣어 볼까요?'];
+  },
+  fix2: function(h, c){
+    const ok = /color\s*:\s*blue/.test(c);
+    const semi = /;/.test(c);
+    if (ok && semi)
+      return [true, '정확해요! 콜론 : 하나로 CSS가 살아났어요. 기호 하나까지 읽는 눈이 생겼네요 👀'];
+    if (ok)
+      return [false, '색이 바뀌었어요! 줄 끝에 세미콜론 ; 도 붙여 주면 완성이에요.'];
+    return [false, '괜찮아요. color 와 blue 사이에 콜론 : 을 넣어 보세요.'];
+  }
+};
+document.querySelectorAll('[data-check]').forEach(function(b){
+  b.addEventListener('click', function(){
+    const id = b.dataset.check, lab = labs[id];
+    const h = lab.html ? lab.html.value : '';
+    const c = lab.css ? lab.css.value : '';
+    const r = CHECKS[id](h, c);
+    setMsg(id, r[1], r[0] ? 'ok' : 'try');
+    if (r[0]) { store.done[id] = true; save(); paintChips(); }
+  });
+});
+
+/* =========================================================
+   퀴즈
+========================================================= */
+document.querySelectorAll('.quiz[data-quiz]').forEach(function(q){
+  const id = q.dataset.quiz;
+  const ans = +q.dataset.answer;
+  const msg = q.querySelector('.quiz-msg');
+  const opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+  opts.forEach(function(o, i){
+    o.addEventListener('click', function(){
+      opts.forEach(function(x){ x.classList.remove('pick-ok', 'pick-no'); });
+      if (i === ans){
+        o.classList.add('pick-ok');
+        msg.className = 'quiz-msg msg ok';
+        msg.textContent = '맞았어요! 정확하게 읽었네요 👏';
+        store.quiz[id] = true; store.done[id] = true; save(); paintChips();
+      } else {
+        o.classList.add('pick-no');
+        msg.className = 'quiz-msg msg try';
+        msg.innerHTML = '좋은 시도예요! 한 번만 더 볼까요? 힌트 — ' + (q.dataset.hint || '');
+      }
+    });
+  });
+});
+
+/* =========================================================
+   5단계 — AI 코드 읽기
+========================================================= */
+const READ_LINES = [
+  '<style>',
+  '  body { background-color: white; }',
+  '  h1 { color: navy; font-size: 32px; }',
+  '</style>',
+  '<h1>민서의 홈페이지</h1>',
+  '<p>저는 그림 그리기를 좋아해요.</p>'
+];
+const READ_ANSWER = 2; // 1-based 두 번째 줄
+const readWrap = document.getElementById('readLines');
+const readMsg = document.getElementById('readMsg');
+READ_LINES.forEach(function(txt, i){
+  const row = document.createElement('div');
+  row.className = 'ln';
+  const no = document.createElement('span'); no.className = 'no'; no.textContent = (i + 1);
+  const code = document.createElement('span'); code.textContent = txt;
+  row.appendChild(no); row.appendChild(code);
+  row.addEventListener('click', function(){
+    readWrap.querySelectorAll('.ln').forEach(function(x){ x.classList.remove('ok', 'no-'); });
+    if (i + 1 === READ_ANSWER){
+      row.classList.add('ok');
+      readMsg.className = 'quiz-msg msg ok';
+      readMsg.innerHTML = '정확해요! 2번째 줄의 <b>background-color: white</b> 를 <b>yellow</b> 로 바꾸면 배경이 노란색이 돼요. AI가 쓴 코드도 이렇게 내가 찾아서 고칠 수 있어요 💪';
+      store.done.read = true; save(); paintChips();
+    } else {
+      row.classList.add('no-');
+      readMsg.className = 'quiz-msg msg try';
+      readMsg.innerHTML = '거기도 코드예요, 잘 봤어요! 힌트 — <b>배경</b>은 영어로 background 예요. 그 단어가 있는 줄을 찾아보세요.';
+    }
+  });
+  readWrap.appendChild(row);
+});
+
+/* =========================================================
+   4단계 — 파일로 저장
+========================================================= */
+document.getElementById('dl').addEventListener('click', function(){
+  const h = labs.s4.html.value, c = labs.s4.css.value;
+  const doc = '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + '<title>나의 첫 홈페이지</title>\n<style>\n' + c + '\n</style>\n</head>\n<body>\n'
+    + h + '\n</body>\n</html>\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+  a.download = 'index.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setMsg('s4', 'index.html 파일이 저장됐어요! 이 파일을 인터넷에 올릴 거예요 📁', 'ok');
+});
+
+/* =========================================================
+   6단계 — 프롬프트 복사 + 체크리스트
+========================================================= */
+document.getElementById('copyPrompt').addEventListener('click', function(){
+  const t = document.getElementById('promptBox').textContent;
+  const done = function(){ document.getElementById('copyMsg').className = 'msg ok';
+    document.getElementById('copyMsg').textContent = '복사했어요! AI 채팅창에 붙여넣어 보세요.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){
+      document.getElementById('copyMsg').className = 'msg try';
+      document.getElementById('copyMsg').textContent = '글을 직접 드래그해서 복사해 주세요.';
+    }
+    document.body.removeChild(ta);
+  }
+});
+
+const LIST1 = [
+  ['내가 부탁한 내용이 다 들어 있나요?', '제목, 좋아하는 것 3가지, 색깔을 눈으로 확인해요.'],
+  ['제목 태그 &lt;h1&gt; 이 보이나요?', '오늘 배운 태그를 코드에서 찾아보세요.'],
+  ['바꾸고 싶은 색은 몇 번째 줄에 있나요?', 'color 나 background-color 라는 단어를 찾아요.'],
+  ['한 군데를 직접 고쳐 봤나요?', '색이나 글자 하나만 바꿔도 좋아요. 내 손이 닿아야 내 페이지예요.']
+];
+const LIST2 = [
+  ['github.com 에 로그인해요', '선생님이 알려준 계정으로 들어가요.'],
+  ['새 저장소(Repository)를 만들어요', '이름은 자유롭게, <b>Public</b>을 선택해요.'],
+  ['Add file → Upload files 로 파일을 올려요', '파일 이름은 꼭 <b>index.html</b> 이어야 해요.'],
+  ['Commit changes 를 눌러 저장해요', '초록색 버튼을 누르면 업로드 완료!'],
+  ['Settings → Pages 로 가요', 'Branch 를 <b>main</b>, 폴더는 <b>/ (root)</b> 로 고르고 Save.'],
+  ['1~2분 기다린 뒤 주소를 열어요', '주소가 화면에 나타나면 눌러서 확인해요.']
+];
+function buildChecks(host, items, keyPrefix){
+  items.forEach(function(it, i){
+    const key = keyPrefix + i;
+    const row = document.createElement('div');
+    row.className = 'chk' + (store.check[key] ? ' on' : '');
+    row.innerHTML = '<div class="box">✓</div><div class="tx">' + it[0] + '<small>' + it[1] + '</small></div>';
+    row.addEventListener('click', function(){
+      store.check[key] = !store.check[key];
+      row.classList.toggle('on', store.check[key]);
+      save();
+    });
+    host.appendChild(row);
+  });
+}
+buildChecks(document.getElementById('checkList1'), LIST1, 'a');
+buildChecks(document.getElementById('checkList2'), LIST2, 'b');
+
+/* =========================================================
+   단계 이동
+========================================================= */
+const steps = Array.prototype.slice.call(document.querySelectorAll('section.step'));
+const STEP_DONE = [
+  [],                   // 0
+  ['s1', 'q1'],         // 1
+  ['s2'],               // 2
+  ['s3', 'q2'],         // 3
+  ['s4'],               // 4
+  ['fix1', 'fix2', 'read'], // 5
+  []                    // 6
+];
+let cur = Math.min(+(store.step || 0), steps.length - 1);
+
+const chipWrap = document.getElementById('chips');
+steps.forEach(function(s, i){
+  const b = document.createElement('button');
+  b.className = 'chip';
+  b.textContent = (i + 1) + '. ' + s.dataset.title;
+  b.addEventListener('click', function(){ go(i); });
+  chipWrap.appendChild(b);
+});
+
+function stepComplete(i){
+  const need = STEP_DONE[i];
+  if (!need || !need.length) return false;
+  return need.every(function(k){ return store.done[k]; });
+}
+function paintChips(){
+  const chips = chipWrap.querySelectorAll('.chip');
+  chips.forEach(function(c, i){
+    c.classList.toggle('on', i === cur);
+    c.classList.toggle('done', stepComplete(i));
+  });
+  document.getElementById('progressBar').style.width = ((cur) / (steps.length - 1) * 100) + '%';
+  document.getElementById('stepinfo').textContent = (cur + 1) + ' / ' + steps.length + ' · ' + steps[cur].dataset.title;
+  document.getElementById('prev').style.visibility = cur === 0 ? 'hidden' : 'visible';
+  document.getElementById('next').textContent = cur === steps.length - 1 ? '끝! 🎉' : '다음 →';
+}
+function go(i){
+  cur = Math.max(0, Math.min(i, steps.length - 1));
+  steps.forEach(function(s, k){ s.classList.toggle('on', k === cur); });
+  store.step = cur; save();
+  paintChips();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('next').addEventListener('click', function(){
+  if (cur < steps.length - 1) go(cur + 1);
+});
+document.getElementById('prev').addEventListener('click', function(){ go(cur - 1); });
+document.getElementById('restart').addEventListener('click', function(){ go(0); });
+go(cur);
+
+/* =========================================================
+   학습 시간 타이머
+========================================================= */
+let sec = 0;
+setInterval(function(){
+  sec++;
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  document.getElementById('timer').textContent = '⏱ ' + m + ':' + s;
+}, 1000);
+</script>
+</body>
+</html>
